@@ -37,6 +37,16 @@ function pickTone(id: string): string {
   return BG_TONES[sum % BG_TONES.length];
 }
 
+function resolveAssetUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith('/src/assets/')) {
+    const base = import.meta.env.BASE_URL || '/';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    return `${normalizedBase}${url.slice(1)}`;
+  }
+  return url;
+}
+
 export function Avatar({ member, size = 'sm', className = '' }: AvatarProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -51,12 +61,13 @@ export function Avatar({ member, size = 'sm', className = '' }: AvatarProps) {
     );
   }
 
-  const showImage = Boolean(member.avatarUrl) && !imgError;
+  const resolvedUrl = resolveAssetUrl(member.avatarUrl);
+  const showImage = Boolean(resolvedUrl) && !imgError;
 
   if (showImage) {
     return (
       <img
-        src={member.avatarUrl}
+        src={resolvedUrl}
         alt={member.name}
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}
